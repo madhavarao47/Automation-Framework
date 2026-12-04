@@ -1,0 +1,43 @@
+# __PROJECT_NAME__ defaults. Environment files override these; environment variables override both.
+
+ui:
+  base_url: __UI_BASE_URL__
+  browser: chromium            # chromium | firefox | webkit
+  headless: true
+  slow_mo_ms: 0
+  viewport:
+    width: 1440
+    height: 900
+  default_timeout_ms: 10000
+  navigation_timeout_ms: 30000
+  trace_mode: retain-on-failure  # "off" | "on" | retain-on-failure
+  video_mode: "off"
+  test_id_attribute: data-testid
+
+api:
+  base_url: __API_BASE_URL__
+  timeout_seconds: 15
+  max_response_time_ms: 5000
+  verify_ssl: true
+  retry:
+    total: 2
+    backoff_factor: 0.5
+    status_forcelist: [502, 503, 504]
+
+database:
+  enabled: false
+  dialect: postgresql+psycopg
+  host: localhost
+  port: 5432
+  name: __PROJECT_NAME__
+  pool_size: 5
+  connect_timeout_seconds: 5
+
+logging:
+  level: INFO
+  directory: logs
+
+artifacts:
+  screenshots_dir: screenshots
+  traces_dir: reports/traces
+  videos_dir: reports/videos

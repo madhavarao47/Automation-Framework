@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}QA Portal{% endblock %} · Unified QA Framework</title>
+  <script>document.documentElement.dataset.theme = localStorage.getItem("qa-theme") || "light";</script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home', project=project.name if project else None) }}"><span class="logo">&#9881;</span>Unified QA Framework</a>
+  <nav class="project-switch">
+    {% if projects %}
+    <label for="project-select">Project</label>
+    <select id="project-select" data-module="{{ module or '' }}" style="width:auto">
+      {% for p in projects %}
+      <option value="{{ p.name }}" {% if project and p.name == project.name %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+    <a class="button secondary" href="{{ url_for('new_project') }}">+ New project</a>
+    <button type="button" id="theme-toggle" class="secondary" title="Toggle dark / light theme">&#9790;</button>
+  </nav>
+</header>
+{% if project and module and nav_groups %}
+<nav class="tabs section-nav section-{{ module }}">
+  <a href="{{ url_for('home', project=project.name) }}" class="home-link" title="Back to the dashboard of all modules">&#8962; Home</a>
+  <span class="section-title">{{ module_title }}</span>
+  {% for stage, stage_pages in nav_groups %}
+  <span class="stage">{{ stage }}</span>
+  {% for p in stage_pages %}
+  <a href="{{ url_for('module', name=project.name, module=module) if p.key == 'dashboard' else url_for('module_view', name=project.name, module=module, page=p.key) }}" class="{{ 'active' if p.key == page }}">{{ p.label }}</a>
+  {% endfor %}
+  {% endfor %}
+</nav>
+{% if page_info %}
+<div class="guide">
+  <span><span class="badge">{{ page_info.stage }}</span> <strong>{{ page_info.label }}</strong> &mdash; {{ page_info.purpose }}</span>
+  {% if next_page %}
+  <a href="{{ url_for('module', name=project.name, module=module) if next_page.key == 'dashboard' else url_for('module_view', name=project.name, module=module, page=next_page.key) }}">Next: {{ next_page.label }} &rarr;</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endif %}
+{% block banner %}{% endblock %}
+<main>
+  {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<script>
+  const select = document.getElementById("project-select");
+  if (select) {
+    select.addEventListener("change", () => {
+      const module = select.dataset.module;
+      const name = encodeURIComponent(select.value);
+      window.location = module ? `/p/${name}/${module}` : `/?project=${name}`;
+    });
+  }
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("qa-theme", next);
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

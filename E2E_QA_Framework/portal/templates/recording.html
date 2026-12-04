@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ filename }} · {{ project.name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row">
+    <h2><code>recordings/{{ filename }}</code></h2>
+    <div class="actions">
+      <a class="button" href="{{ url_for('module', name=project.name, module='ui') }}">Back</a>
+      <form method="post" action="{{ url_for('delete_recording', name=project.name, filename=filename) }}"
+            onsubmit="return confirm('Delete this recording? This cannot be undone.');">
+        <button class="danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+  <pre class="code">{{ source }}</pre>
+</section>
+{% endblock %}

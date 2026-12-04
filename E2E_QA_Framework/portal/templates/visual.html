@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Visual Baselines · {{ project.name }}{% endblock %}
+{% block content %}
+<section class="card" style="margin-top:18px">
+  <h2>&#128247; Visual baselines <span class="badge">{{ baselines|length }}</span></h2>
+  <p class="muted">Approved screenshots in <code>visual_baselines/</code>, keyed by name + browser + viewport. Capture, compare and
+    delete them in the <a href="{{ url_for('module_view', name=project.name, module='ui', page='studio') }}">Studio</a> (Screenshots tab);
+    <em>Visual check</em> steps and <code>expect_visual()</code> compare against them.</p>
+  {% if baselines %}
+  <div class="gallery">
+    {% for b in baselines %}
+    <figure>
+      <a href="/api/p/{{ project.name }}/ui/visual/baseline/{{ b.id }}.png" target="_blank"><img src="/api/p/{{ project.name }}/ui/visual/baseline/{{ b.id }}.png" alt="{{ b.id }}" loading="lazy"></a>
+      <figcaption><strong>{{ b.get('name', b.id) }}</strong><br>
+        <span class="muted">{{ b.get('browser', '') }} · {% if b.get('viewport') %}{{ b.viewport.width }}×{{ b.viewport.height }}{% endif %}
+          · {{ (b.get('created_at') or '').replace('T', ' ')[:16] }}</span>
+        {% if b.get('mask') %}<br><span class="muted">masked: {{ b.mask|join(', ') }}</span>{% endif %}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No baselines yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

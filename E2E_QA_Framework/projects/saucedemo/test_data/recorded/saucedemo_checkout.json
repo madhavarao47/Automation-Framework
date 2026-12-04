@@ -1,0 +1,10 @@
+{
+  "start_url": "https://www.saucedemo.com/",
+  "username": "standard_user",
+  "expected_title_element": "Products",
+  "expected_shopping_cart_badge_element": "1",
+  "first_name": "Ada",
+  "last_name": "Lovelace",
+  "postal_code": "10115",
+  "expected_complete_header_heading": "Thank you for your order!"
+}

@@ -1,0 +1,12 @@
+{
+  "existing_product_id": 1,
+  "not_found_ids": [999999, 100000],
+  "search_term": "phone",
+  "pagination": [
+    {"id": "first_page", "limit": 5, "skip": 0},
+    {"id": "second_page", "limit": 10, "skip": 10},
+    {"id": "single_item", "limit": 1, "skip": 3}
+  ],
+  "new_product": {"title": "QA Automation Test Product", "price": 19.99, "category": "qa"},
+  "update": {"title": "QA Updated Title"}
+}

@@ -1,0 +1,10 @@
+{
+  "catalog_size": 6,
+  "cart_products": ["Sauce Labs Backpack", "Sauce Labs Bike Light"],
+  "purchase": {
+    "products": [
+      {"ui_name": "Sauce Labs Backpack", "api_product_id": 1, "quantity": 1},
+      {"ui_name": "Sauce Labs Bolt T-Shirt", "api_product_id": 2, "quantity": 1}
+    ]
+  }
+}

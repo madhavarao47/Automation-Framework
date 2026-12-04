@@ -1,0 +1,87 @@
+{
+  "name": "dummyjson_products_crud",
+  "description": "Login, current user, then product list/get/create/update/delete with values chained between steps",
+  "auth": {"type": "none"},
+  "variables": {"page_size": 5},
+  "requests": [
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/auth/login",
+      "body": {"username": "${API_USERNAME}", "password": "${API_PASSWORD}", "expiresInMins": 30},
+      "assertions": [
+        {"type": "status", "value": [200]},
+        {"type": "response_time", "value": 5000},
+        {"type": "header", "path": "Content-Type", "value": "application/json"},
+        {"type": "json_type", "path": "accessToken", "value": "string"}
+      ],
+      "extract": [
+        {"var": "token", "source": "json", "path": "accessToken"},
+        {"var": "user_id", "source": "json", "path": "id"}
+      ]
+    },
+    {
+      "name": "Current user",
+      "method": "GET",
+      "path": "/auth/me",
+      "auth": {"type": "bearer", "token": "{{token}}"},
+      "assertions": [
+        {"type": "status", "value": [200]},
+        {"type": "json_equals", "path": "id", "value": "{{user_id}}"},
+        {"type": "schema", "value": "user"}
+      ]
+    },
+    {
+      "name": "List products",
+      "method": "GET",
+      "path": "/products",
+      "params": {"limit": "{{page_size}}", "skip": "0"},
+      "assertions": [
+        {"type": "status", "value": [200]},
+        {"type": "json_length", "path": "products", "value": 5},
+        {"type": "schema", "value": "product_list"}
+      ],
+      "extract": [{"var": "product_id", "source": "json", "path": "products[0].id"}]
+    },
+    {
+      "name": "Get product",
+      "method": "GET",
+      "path": "/products/{{product_id}}",
+      "assertions": [
+        {"type": "status", "value": [200]},
+        {"type": "json_equals", "path": "id", "value": "{{product_id}}"},
+        {"type": "json_type", "path": "price", "value": "number"}
+      ]
+    },
+    {
+      "name": "Create product",
+      "method": "POST",
+      "path": "/products/add",
+      "body": {"title": "QA Studio product", "price": 9.99},
+      "assertions": [
+        {"type": "status", "value": [200, 201]},
+        {"type": "json_equals", "path": "title", "value": "QA Studio product"},
+        {"type": "json_exists", "path": "id"}
+      ]
+    },
+    {
+      "name": "Update product",
+      "method": "PUT",
+      "path": "/products/{{product_id}}",
+      "body": {"title": "Updated by QA Studio"},
+      "assertions": [
+        {"type": "status", "value": [200]},
+        {"type": "json_equals", "path": "title", "value": "Updated by QA Studio"}
+      ]
+    },
+    {
+      "name": "Delete product",
+      "method": "DELETE",
+      "path": "/products/{{product_id}}",
+      "assertions": [
+        {"type": "status", "value": [200]},
+        {"type": "json_equals", "path": "isDeleted", "value": true}
+      ]
+    }
+  ]
+}

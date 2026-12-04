@@ -1,0 +1,925 @@
+{
+  "name": "saucedemo_heal_demo",
+  "start_url": "https://www.saucedemo.com/",
+  "browser": "chromium",
+  "language": "python",
+  "framework": "pytest",
+  "actions": [
+    {
+      "type": "goto",
+      "target": null,
+      "value": "https://www.saucedemo.com/",
+      "secret": null,
+      "url": "https://www.saucedemo.com/",
+      "timestamp": null,
+      "enabled": true,
+      "note": "",
+      "step": 1,
+      "locator": "",
+      "strategy": ""
+    },
+    {
+      "type": "fill",
+      "target": {
+        "name": "Username",
+        "candidates": [
+          {
+            "strategy": "role",
+            "value": "textbox",
+            "name": "Username"
+          },
+          {
+            "strategy": "testid",
+            "value": "user-name-OLD",
+            "name": null
+          },
+          {
+            "strategy": "placeholder",
+            "value": "Username",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#user-name",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "input[name=\"user-name\"]",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "Username",
+          "classes": [
+            "input_error",
+            "form_input"
+          ],
+          "href": "",
+          "id": "user-name",
+          "label": "",
+          "name": "user-name",
+          "placeholder": "Username",
+          "role": "textbox",
+          "tag": "input",
+          "testid": "username",
+          "text": "",
+          "type": "text"
+        }
+      },
+      "value": "standard_user",
+      "secret": null,
+      "url": "https://www.saucedemo.com/",
+      "timestamp": "2026-11-19T07:29:06.627+00:00",
+      "enabled": true,
+      "note": "locator healed (fallback) and accepted",
+      "step": 2,
+      "locator": "page.get_by_role(\"textbox\", name=\"Username\", exact=True)",
+      "strategy": "role"
+    },
+    {
+      "type": "fill",
+      "target": {
+        "name": "Password",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "password",
+            "name": null
+          },
+          {
+            "strategy": "placeholder",
+            "value": "Password",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#password",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "input[name=\"password\"]",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "Password",
+          "classes": [
+            "input_error",
+            "form_input"
+          ],
+          "href": "",
+          "id": "password",
+          "label": "",
+          "name": "password",
+          "placeholder": "Password",
+          "role": "",
+          "tag": "input",
+          "testid": "password",
+          "text": "",
+          "type": "password"
+        }
+      },
+      "value": null,
+      "secret": "UI_PASSWORD",
+      "url": "https://www.saucedemo.com/",
+      "timestamp": "2026-11-19T07:29:06.749+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 3,
+      "locator": "page.get_by_test_id(\"password\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "click",
+      "target": {
+        "name": "Login",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "btn-login-OLD",
+            "name": null
+          },
+          {
+            "strategy": "role",
+            "value": "button",
+            "name": "Login"
+          },
+          {
+            "strategy": "css",
+            "value": "#login-button",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "input[name=\"login-button\"]",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "",
+          "classes": [
+            "submit-button",
+            "btn_action"
+          ],
+          "href": "",
+          "id": "login-button",
+          "label": "",
+          "name": "login-button",
+          "placeholder": "",
+          "role": "button",
+          "tag": "input",
+          "testid": "login-button",
+          "text": "Login",
+          "type": "submit"
+        }
+      },
+      "value": null,
+      "secret": null,
+      "url": "https://www.saucedemo.com/",
+      "timestamp": "2026-11-19T07:29:06.752+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 4,
+      "locator": "page.get_by_test_id(\"btn-login-OLD\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "wait_for_url",
+      "target": null,
+      "value": "https://www.saucedemo.com/inventory.html",
+      "secret": null,
+      "url": "https://www.saucedemo.com/inventory.html",
+      "timestamp": "2026-11-19T07:29:06.765+00:00",
+      "enabled": false,
+      "note": "URL change observed while recording",
+      "step": 5,
+      "locator": "",
+      "strategy": ""
+    },
+    {
+      "type": "assert_text",
+      "target": {
+        "name": "Products",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "title",
+            "name": null
+          },
+          {
+            "strategy": "text",
+            "value": "Products",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#header_container > div:nth-of-type(2) > span",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "",
+          "classes": [
+            "title"
+          ],
+          "href": "",
+          "id": "",
+          "label": "",
+          "name": "",
+          "placeholder": "",
+          "role": "",
+          "tag": "span",
+          "testid": "title",
+          "text": "Products",
+          "type": ""
+        }
+      },
+      "value": "Products",
+      "secret": null,
+      "url": "https://www.saucedemo.com/inventory.html",
+      "timestamp": "2026-11-19T07:29:06.904+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 6,
+      "locator": "page.get_by_test_id(\"title\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "click",
+      "target": {
+        "name": "Add to cart",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "add-to-cart-sauce-labs-backpack",
+            "name": null
+          },
+          {
+            "strategy": "role",
+            "value": "button",
+            "name": "Add to cart"
+          },
+          {
+            "strategy": "text",
+            "value": "Add to cart",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#add-to-cart-sauce-labs-backpack",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "button[name=\"add-to-cart-sauce-labs-backpack\"]",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "",
+          "classes": [
+            "btn",
+            "btn_primary",
+            "btn_small",
+            "btn_inventory"
+          ],
+          "href": "",
+          "id": "add-to-cart-sauce-labs-backpack",
+          "label": "",
+          "name": "add-to-cart-sauce-labs-backpack",
+          "placeholder": "",
+          "role": "button",
+          "tag": "button",
+          "testid": "add-to-cart-sauce-labs-backpack",
+          "text": "Add to cart",
+          "type": ""
+        }
+      },
+      "value": null,
+      "secret": null,
+      "url": "https://www.saucedemo.com/inventory.html",
+      "timestamp": "2026-11-19T07:29:07.001+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 7,
+      "locator": "page.get_by_test_id(\"add-to-cart-sauce-labs-backpack\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "assert_text",
+      "target": {
+        "name": "1",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "shopping-cart-badge",
+            "name": null
+          },
+          {
+            "strategy": "text",
+            "value": "1",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#shopping_cart_container > a > span",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "",
+          "classes": [
+            "shopping_cart_badge"
+          ],
+          "href": "",
+          "id": "",
+          "label": "",
+          "name": "",
+          "placeholder": "",
+          "role": "",
+          "tag": "span",
+          "testid": "shopping-cart-badge",
+          "text": "1",
+          "type": ""
+        }
+      },
+      "value": "1",
+      "secret": null,
+      "url": "https://www.saucedemo.com/inventory.html",
+      "timestamp": "2026-11-19T07:29:07.018+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 8,
+      "locator": "page.get_by_test_id(\"shopping-cart-badge\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "click",
+      "target": {
+        "name": "Cart, 1 items",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "shopping-cart-link",
+            "name": null
+          },
+          {
+            "strategy": "role",
+            "value": "button",
+            "name": "Cart, 1 items"
+          },
+          {
+            "strategy": "text",
+            "value": "1",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#shopping_cart_container > a",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "Cart, 1 items",
+          "classes": [
+            "shopping_cart_link"
+          ],
+          "href": "",
+          "id": "",
+          "label": "",
+          "name": "",
+          "placeholder": "",
+          "role": "button",
+          "tag": "a",
+          "testid": "shopping-cart-link",
+          "text": "1",
+          "type": ""
+        }
+      },
+      "value": null,
+      "secret": null,
+      "url": "https://www.saucedemo.com/inventory.html",
+      "timestamp": "2026-11-19T07:29:07.069+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 9,
+      "locator": "page.get_by_test_id(\"shopping-cart-link\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "wait_for_url",
+      "target": null,
+      "value": "https://www.saucedemo.com/cart.html",
+      "secret": null,
+      "url": "https://www.saucedemo.com/cart.html",
+      "timestamp": "2026-11-19T07:29:07.076+00:00",
+      "enabled": false,
+      "note": "URL change observed while recording",
+      "step": 10,
+      "locator": "",
+      "strategy": ""
+    },
+    {
+      "type": "assert_visible",
+      "target": {
+        "name": "Sauce Labs Backpack",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "inventory-item-name",
+            "name": null
+          },
+          {
+            "strategy": "text",
+            "value": "Sauce Labs Backpack",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#item_4_title_link > div",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "",
+          "classes": [
+            "inventory_item_name"
+          ],
+          "href": "",
+          "id": "",
+          "label": "",
+          "name": "",
+          "placeholder": "",
+          "role": "",
+          "tag": "div",
+          "testid": "inventory-item-name",
+          "text": "Sauce Labs Backpack",
+          "type": ""
+        }
+      },
+      "value": null,
+      "secret": null,
+      "url": "https://www.saucedemo.com/cart.html",
+      "timestamp": "2026-11-19T07:29:07.112+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 11,
+      "locator": "page.get_by_test_id(\"inventory-item-name\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "click",
+      "target": {
+        "name": "Checkout",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "checkout-OLD",
+            "name": null
+          },
+          {
+            "strategy": "role",
+            "value": "button",
+            "name": "Checkout"
+          },
+          {
+            "strategy": "text",
+            "value": "Checkout",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#checkout",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "button[name=\"checkout\"]",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "",
+          "classes": [
+            "btn",
+            "btn_action",
+            "btn_medium",
+            "checkout_button"
+          ],
+          "href": "",
+          "id": "checkout",
+          "label": "",
+          "name": "checkout",
+          "placeholder": "",
+          "role": "button",
+          "tag": "button",
+          "testid": "checkout",
+          "text": "Checkout",
+          "type": ""
+        }
+      },
+      "value": null,
+      "secret": null,
+      "url": "https://www.saucedemo.com/cart.html",
+      "timestamp": "2026-11-19T07:29:07.163+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 12,
+      "locator": "page.get_by_test_id(\"checkout-OLD\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "wait_for_url",
+      "target": null,
+      "value": "https://www.saucedemo.com/checkout-step-one.html",
+      "secret": null,
+      "url": "https://www.saucedemo.com/checkout-step-one.html",
+      "timestamp": "2026-11-19T07:29:07.168+00:00",
+      "enabled": false,
+      "note": "URL change observed while recording",
+      "step": 13,
+      "locator": "",
+      "strategy": ""
+    },
+    {
+      "type": "fill",
+      "target": {
+        "name": "First Name",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "firstName",
+            "name": null
+          },
+          {
+            "strategy": "role",
+            "value": "textbox",
+            "name": "First Name"
+          },
+          {
+            "strategy": "placeholder",
+            "value": "First Name",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#first-name",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "input[name=\"firstName\"]",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "First Name",
+          "classes": [
+            "input_error",
+            "form_input"
+          ],
+          "href": "",
+          "id": "first-name",
+          "label": "",
+          "name": "firstName",
+          "placeholder": "First Name",
+          "role": "textbox",
+          "tag": "input",
+          "testid": "firstName",
+          "text": "",
+          "type": "text"
+        }
+      },
+      "value": "Ada",
+      "secret": null,
+      "url": "https://www.saucedemo.com/checkout-step-one.html",
+      "timestamp": "2026-11-19T07:29:07.320+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 14,
+      "locator": "page.get_by_test_id(\"firstName\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "fill",
+      "target": {
+        "name": "Last Name",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "lastName",
+            "name": null
+          },
+          {
+            "strategy": "role",
+            "value": "textbox",
+            "name": "Last Name"
+          },
+          {
+            "strategy": "placeholder",
+            "value": "Last Name",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#last-name",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "input[name=\"lastName\"]",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "Last Name",
+          "classes": [
+            "input_error",
+            "form_input"
+          ],
+          "href": "",
+          "id": "last-name",
+          "label": "",
+          "name": "lastName",
+          "placeholder": "Last Name",
+          "role": "textbox",
+          "tag": "input",
+          "testid": "lastName",
+          "text": "",
+          "type": "text"
+        }
+      },
+      "value": "Lovelace",
+      "secret": null,
+      "url": "https://www.saucedemo.com/checkout-step-one.html",
+      "timestamp": "2026-11-19T07:29:07.430+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 15,
+      "locator": "page.get_by_test_id(\"lastName\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "fill",
+      "target": {
+        "name": "Zip/Postal Code",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "postalCode",
+            "name": null
+          },
+          {
+            "strategy": "role",
+            "value": "textbox",
+            "name": "Zip/Postal Code"
+          },
+          {
+            "strategy": "placeholder",
+            "value": "Zip/Postal Code",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#postal-code",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "input[name=\"postalCode\"]",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "Zip/Postal Code",
+          "classes": [
+            "input_error",
+            "form_input"
+          ],
+          "href": "",
+          "id": "postal-code",
+          "label": "",
+          "name": "postalCode",
+          "placeholder": "Zip/Postal Code",
+          "role": "textbox",
+          "tag": "input",
+          "testid": "postalCode",
+          "text": "",
+          "type": "text"
+        }
+      },
+      "value": "10115",
+      "secret": null,
+      "url": "https://www.saucedemo.com/checkout-step-one.html",
+      "timestamp": "2026-11-19T07:29:07.520+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 16,
+      "locator": "page.get_by_test_id(\"postalCode\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "click",
+      "target": {
+        "name": "Continue",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "continue",
+            "name": null
+          },
+          {
+            "strategy": "role",
+            "value": "button",
+            "name": "Continue"
+          },
+          {
+            "strategy": "css",
+            "value": "#continue",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "input[name=\"continue\"]",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "",
+          "classes": [
+            "submit-button",
+            "btn",
+            "btn_primary",
+            "cart_button",
+            "btn_action"
+          ],
+          "href": "",
+          "id": "continue",
+          "label": "",
+          "name": "continue",
+          "placeholder": "",
+          "role": "button",
+          "tag": "input",
+          "testid": "continue",
+          "text": "Continue",
+          "type": "submit"
+        }
+      },
+      "value": null,
+      "secret": null,
+      "url": "https://www.saucedemo.com/checkout-step-one.html",
+      "timestamp": "2026-11-19T07:29:07.521+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 17,
+      "locator": "page.get_by_test_id(\"continue\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "wait_for_url",
+      "target": null,
+      "value": "https://www.saucedemo.com/checkout-step-two.html",
+      "secret": null,
+      "url": "https://www.saucedemo.com/checkout-step-two.html",
+      "timestamp": "2026-11-19T07:29:07.531+00:00",
+      "enabled": false,
+      "note": "URL change observed while recording",
+      "step": 18,
+      "locator": "",
+      "strategy": ""
+    },
+    {
+      "type": "click",
+      "target": {
+        "name": "Finish",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "finish",
+            "name": null
+          },
+          {
+            "strategy": "role",
+            "value": "button",
+            "name": "Finish"
+          },
+          {
+            "strategy": "text",
+            "value": "Finish",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#finish",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "button[name=\"finish\"]",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "",
+          "classes": [
+            "btn",
+            "btn_action",
+            "btn_medium",
+            "cart_button"
+          ],
+          "href": "",
+          "id": "finish",
+          "label": "",
+          "name": "finish",
+          "placeholder": "",
+          "role": "button",
+          "tag": "button",
+          "testid": "finish",
+          "text": "Finish",
+          "type": ""
+        }
+      },
+      "value": null,
+      "secret": null,
+      "url": "https://www.saucedemo.com/checkout-step-two.html",
+      "timestamp": "2026-11-19T07:29:07.595+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 19,
+      "locator": "page.get_by_test_id(\"finish\")",
+      "strategy": "testid"
+    },
+    {
+      "type": "wait_for_url",
+      "target": null,
+      "value": "https://www.saucedemo.com/checkout-complete.html",
+      "secret": null,
+      "url": "https://www.saucedemo.com/checkout-complete.html",
+      "timestamp": "2026-11-19T07:29:07.600+00:00",
+      "enabled": false,
+      "note": "URL change observed while recording",
+      "step": 20,
+      "locator": "",
+      "strategy": ""
+    },
+    {
+      "type": "assert_text",
+      "target": {
+        "name": "Thank you for your order!",
+        "candidates": [
+          {
+            "strategy": "testid",
+            "value": "complete-header",
+            "name": null
+          },
+          {
+            "strategy": "role",
+            "value": "heading",
+            "name": "Thank you for your order!"
+          },
+          {
+            "strategy": "text",
+            "value": "Thank you for your order!",
+            "name": null
+          },
+          {
+            "strategy": "css",
+            "value": "#checkout_complete_container > h2",
+            "name": null
+          }
+        ],
+        "fingerprint": {
+          "aria": "",
+          "classes": [
+            "complete-header"
+          ],
+          "href": "",
+          "id": "",
+          "label": "",
+          "name": "",
+          "placeholder": "",
+          "role": "heading",
+          "tag": "h2",
+          "testid": "complete-header",
+          "text": "Thank you for your order!",
+          "type": ""
+        }
+      },
+      "value": "Thank you for your order!",
+      "secret": null,
+      "url": "https://www.saucedemo.com/checkout-complete.html",
+      "timestamp": "2026-11-19T07:29:07.635+00:00",
+      "enabled": true,
+      "note": "",
+      "step": 21,
+      "locator": "page.get_by_test_id(\"complete-header\")",
+      "strategy": "testid"
+    }
+  ],
+  "created_at": "2026-11-19T07:29:08+00:00",
+  "updated_at": "2026-11-19T08:40:18+00:00",
+  "source": "imported",
+  "schema_version": 1
+}

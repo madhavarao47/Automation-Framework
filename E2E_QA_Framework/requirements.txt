@@ -1,0 +1,26 @@
+# UI automation
+playwright==1.49.1
+
+# Test runner and plugins
+pytest==8.3.4
+pytest-xdist==3.6.1
+pytest-html==4.1.1
+allure-pytest==2.13.5
+
+# API automation
+requests==2.32.3
+jsonschema==4.23.0
+
+# Database
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3
+
+# Configuration
+PyYAML==6.0.2
+python-dotenv==1.0.1
+
+# Local portal
+Flask==3.1.0
+
+# Static analysis
+ruff==0.8.4

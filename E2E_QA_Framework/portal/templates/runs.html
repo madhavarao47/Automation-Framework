@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import run_table %}
+{% block title %}{{ module_title }} Run History · {{ project.name }}{% endblock %}
+{% block content %}
+<section class="card" style="margin-top:18px">
+  <div class="row">
+    <h2 style="margin:0">Run history <span class="badge">{{ runs|length }}</span></h2>
+    <div class="actions">
+      <label style="flex-direction:row;align-items:center;gap:6px">Type
+        <select id="kind-filter" style="width:auto"><option value="">All</option>
+          {% for kind in runs|map(attribute='kind')|unique %}<option value="{{ run_kind_labels.get(kind, kind) }}">{{ run_kind_labels.get(kind, kind) }}</option>{% endfor %}
+        </select></label>
+      <label style="flex-direction:row;align-items:center;gap:6px">Status
+        <select id="status-filter" style="width:auto"><option value="">All</option>
+          {% for st in runs|map(attribute='status')|unique %}<option>{{ st }}</option>{% endfor %}
+        </select></label>
+      <input id="text-filter" placeholder="Filter by name" style="width:200px">
+    </div>
+  </div>
+  <div id="run-table" style="margin-top:12px">{{ run_table(runs, project, run_kind_labels) }}</div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  (() => {
+    const rows = [...document.querySelectorAll("#run-table tbody tr")];
+    const apply = () => {
+      const kind = document.getElementById("kind-filter").value;
+      const status = document.getElementById("status-filter").value;
+      const text = document.getElementById("text-filter").value.toLowerCase();
+      for (const row of rows) {
+        const cells = row.cells;
+        row.hidden = (kind && cells[1].textContent.trim() !== kind)
+          || (status && cells[3].textContent.trim() !== status)
+          || (text && !cells[2].textContent.toLowerCase().includes(text));
+      }
+    };
+    for (const id of ["kind-filter", "status-filter", "text-filter"]) document.getElementById(id).addEventListener("input", apply);
+  })();
+</script>
+{% endblock %}

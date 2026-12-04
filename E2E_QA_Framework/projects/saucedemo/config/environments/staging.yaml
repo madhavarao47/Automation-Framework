@@ -1,0 +1,14 @@
+# Staging environment overrides.
+# Staging must never receive destructive database operations.
+name: staging
+
+ui:
+  headless: true
+  trace_mode: retain-on-failure
+  video_mode: retain-on-failure
+
+api:
+  max_response_time_ms: 3000
+
+database:
+  enabled: false

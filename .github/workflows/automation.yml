@@ -1,0 +1,199 @@
+name: QA Automation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Project folder under E2E_QA_Framework/projects/
+        type: string
+        default: saucedemo
+      environment:
+        description: Target environment
+        type: choice
+        options: [dev, qa, staging]
+        default: qa
+  schedule:
+    - cron: "0 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  FRAMEWORK: E2E_QA_Framework
+  PROJECT: ${{ inputs.project || 'saucedemo' }}
+  TEST_ENV: ${{ inputs.environment || 'qa' }}
+  UI_USERNAME: ${{ secrets.UI_USERNAME }}
+  UI_PASSWORD: ${{ secrets.UI_PASSWORD }}
+  API_USERNAME: ${{ secrets.API_USERNAME }}
+  API_PASSWORD: ${{ secrets.API_PASSWORD }}
+
+jobs:
+  static-checks:
+    name: Lint and framework unit tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: E2E_QA_Framework
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: E2E_QA_Framework/requirements.txt
+      - run: pip install -r requirements.txt && pip install --no-deps -e .
+      - run: python -m playwright install --with-deps chromium
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+
+  api-tests:
+    name: API tests
+    needs: static-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: E2E_QA_Framework/projects/${{ env.PROJECT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: E2E_QA_Framework/requirements.txt
+      - run: pip install -r ../../requirements.txt && pip install --no-deps -e ../..
+      - run: pytest -m api -n auto
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-results-api
+          path: E2E_QA_Framework/projects/${{ env.PROJECT }}/reports/allure-results
+          retention-days: 14
+
+  ui-tests:
+    name: UI tests (${{ matrix.browser }})
+    needs: static-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: E2E_QA_Framework/projects/${{ env.PROJECT }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: E2E_QA_Framework/requirements.txt
+      - run: pip install -r ../../requirements.txt && pip install --no-deps -e ../..
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: pytest -m ui -n auto --browser ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-results-ui-${{ matrix.browser }}
+          path: E2E_QA_Framework/projects/${{ env.PROJECT }}/reports/allure-results
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failure-evidence-${{ matrix.browser }}
+          path: |
+            E2E_QA_Framework/projects/${{ env.PROJECT }}/screenshots/
+            E2E_QA_Framework/projects/${{ env.PROJECT }}/reports/traces/
+            E2E_QA_Framework/projects/${{ env.PROJECT }}/reports/videos/
+            E2E_QA_Framework/projects/${{ env.PROJECT }}/logs/
+          retention-days: 7
+
+  e2e-tests:
+    name: Database, integration and E2E tests
+    needs: [api-tests, ui-tests]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: qa_automation
+          POSTGRES_USER: qa_user
+          POSTGRES_PASSWORD: ${{ secrets.CI_DB_PASSWORD || 'ci-ephemeral-password' }}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U qa_user -d qa_automation"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DB_ENABLED: "true"
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_NAME: qa_automation
+      DB_USER: qa_user
+      DB_PASSWORD: ${{ secrets.CI_DB_PASSWORD || 'ci-ephemeral-password' }}
+    defaults:
+      run:
+        working-directory: E2E_QA_Framework/projects/${{ env.PROJECT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: E2E_QA_Framework/requirements.txt
+      - run: pip install -r ../../requirements.txt && pip install --no-deps -e ../..
+      - run: python -m playwright install --with-deps chromium
+      - name: Apply database schema
+        if: hashFiles(format('E2E_QA_Framework/projects/{0}/database/schema.sql', env.PROJECT)) != ''
+        env:
+          PGPASSWORD: ${{ env.DB_PASSWORD }}
+        run: psql -h localhost -U qa_user -d qa_automation -v ON_ERROR_STOP=1 -f database/schema.sql
+      - run: pytest -m "database or integration or e2e" -n auto
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-results-e2e
+          path: E2E_QA_Framework/projects/${{ env.PROJECT }}/reports/allure-results
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failure-evidence-e2e
+          path: |
+            E2E_QA_Framework/projects/${{ env.PROJECT }}/screenshots/
+            E2E_QA_Framework/projects/${{ env.PROJECT }}/reports/traces/
+            E2E_QA_Framework/projects/${{ env.PROJECT }}/reports/videos/
+            E2E_QA_Framework/projects/${{ env.PROJECT }}/logs/
+          retention-days: 7
+
+  report:
+    name: Allure report
+    needs: [api-tests, ui-tests, e2e-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Generate Allure report
+        run: |
+          npm install -g allure-commandline@2.32.0
+          allure generate allure-results --clean -o allure-report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+          retention-days: 30

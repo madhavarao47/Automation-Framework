@@ -1,0 +1,8 @@
+# Staging must never receive destructive database operations.
+name: staging
+
+ui:
+  video_mode: retain-on-failure
+
+database:
+  enabled: false

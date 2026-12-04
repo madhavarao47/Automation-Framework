@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import environment_select, suite_page, run_table %}
+{% block title %}{{ module_title }} Test Suites · {{ project.name }}{% endblock %}
+{% block content %}
+{% if module == 'ui' %}
+<section class="card" style="margin-top:18px">
+  <h2>&#9654; Page-object, E2E and recorded suites</h2>
+  <p class="muted">PyTest suites run in the chosen browser and environment with HTML + Allure reports, traces and screenshots on failure.</p>
+  <form id="play-form" method="post" action="{{ url_for('run_tests', name=project.name, module='ui') }}" class="options">
+    {{ environment_select(project) }}
+    <label>Browser <select name="browser">{% for b in browsers %}<option>{{ b }}</option>{% endfor %}</select></label>
+    <label>Slow motion <select name="slow_mo_ms">{% for ms in slow_mo_choices %}<option value="{{ ms }}">{{ ms }} ms</option>{% endfor %}</select></label>
+    <label class="check"><input type="checkbox" name="headed" checked> Show browser</label>
+  </form>
+  {% for layer, paths in files.items() %}
+  <h3>{{ layer|upper }} <span class="badge">{{ paths|length }}</span></h3>
+  {% if paths %}
+  <table><tbody>
+    {% for path in paths %}
+    <tr><td><code>{{ path }}</code>{% if '/recorded/' in path %} <span class="badge">generated POM</span>{% endif %}</td>
+        <td class="actions"><button form="play-form" name="target" value="{{ path }}" class="sm">&#9654; Run</button></td></tr>
+    {% endfor %}
+  </tbody></table>
+  <button form="play-form" name="target" value="tests/{{ layer }}" class="primary">Run all {{ layer }} tests</button>
+  {% else %}<p class="muted">No tests in <code>tests/{{ layer }}/</code> yet.</p>{% endif %}
+  {% endfor %}
+  <h3>Recordings <span class="badge">{{ project.recordings()|length }}</span></h3>
+  {% if project.recordings() %}
+  <table><tbody>
+    {% for f in project.recordings() %}
+    <tr><td><a href="{{ url_for('recording_source', name=project.name, filename=f) }}"><code>recordings/{{ f }}</code></a></td>
+        <td class="actions"><button form="play-form" name="target" value="recordings/{{ f }}" class="sm">&#9654; Run</button></td></tr>
+    {% endfor %}
+  </tbody></table>
+  <button form="play-form" name="target" value="recordings" class="primary">Run all recordings</button>
+  {% else %}<p class="muted">Generate code from a Studio recording to get a runnable test here.</p>{% endif %}
+</section>
+<section class="card">
+  <h2>&#127909; Native Playwright Codegen</h2>
+  <p class="muted">Opens the Playwright Inspector and writes a plain script (no editable action table, no healing). Use the
+    <a href="{{ url_for('module_view', name=project.name, module='ui', page='studio') }}">Studio</a> for structured recordings.</p>
+  <form method="post" action="{{ url_for('record', name=project.name) }}" class="options">
+    <label>Script name <input name="recording_name" required pattern="[a-z0-9][a-z0-9_]{0,49}" placeholder="codegen_login"></label>
+    <label>Start URL <input name="url" type="url" value="{{ project.ui_base_url }}"></label>
+    <label>Browser <select name="browser">{% for b in browsers %}<option>{{ b }}</option>{% endfor %}</select></label>
+    <button class="record" type="submit">&#9679; Launch Codegen</button>
+  </form>
+</section>
+{% else %}
+<div style="margin-top:18px"></div>
+{% set descriptions = {
+  'api': 'Requests-based suites with status, header, JSON-schema and response-time validation. Tests generated from API Studio collections live in tests/api/generated/. Request/response evidence is attached to the report with secrets masked.',
+  'database': 'SQLAlchemy suites with parameterised queries, record checks, data and referential integrity. Tests only remove the rows they created.'
+} %}
+{{ suite_page(project, module, files, module_title, descriptions.get(module, '')) }}
+{% endif %}
+<section class="card">
+  <h2>Latest runs</h2>
+  {{ run_table(runs[:8], project, run_kind_labels) }}
+</section>
+{% endblock %}

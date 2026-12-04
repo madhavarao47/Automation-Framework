@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import kpi, rate_tone, pct, trend_chart, hbars, gauge, run_table, checklist %}
+{% block title %}API Dashboard · {{ project.name }}{% endblock %}
+{% block banner %}
+<section class="banner" style="background:linear-gradient(120deg,#4c2fc0,#7c5ce6 45%,#9b84f0)">
+  <h1>&#128268; API Automation</h1>
+  <p>Collections, assertions, chaining, PyTest and REST Assured suites · project <strong>{{ project.name }}</strong> · <code style="color:#fff">{{ project.api_base_url }}</code></p>
+</section>
+{% endblock %}
+{% block content %}
+{% set s = stats %}
+{{ checklist([
+  {'title': 'Check base URL', 'text': 'API base URL and limits per environment', 'page': 'environments', 'done': project.environments|length > 0},
+  {'title': 'Create a collection', 'text': 'API Studio → New Collection', 'page': 'studio', 'done': s.collections > 0},
+  {'title': 'Add assertions', 'text': 'Status, JSON values, chaining', 'page': 'studio', 'done': s.assertions > 0},
+  {'title': 'Save a JSON schema', 'text': 'From a real response', 'page': 'schemas', 'done': s.schemas > 0},
+  {'title': 'Generate tests', 'text': 'PyTest or REST Assured (Java)', 'page': 'studio', 'done': s.generated_files > 0},
+  {'title': 'Run & review', 'text': 'Collections and suites with reports', 'page': 'runs', 'done': s.runs.total > 0},
+], project, 'api') }}
+<div class="kpis">
+  {{ kpi('Collections', s.collections, s.requests ~ ' requests') }}
+  {{ kpi('Endpoints', s.endpoints, 'unique method + path') }}
+  {{ kpi('Assertions', s.assertions, s.chained ~ ' chained values') }}
+  {{ kpi('JSON schemas', s.schemas) }}
+  {{ kpi('Suite files', s.suite_files, s.generated_files ~ ' generated from collections') }}
+  {{ kpi('Runs', s.runs.total, s.collection_runs.total ~ ' collection · ' ~ s.suite_runs.total ~ ' suite') }}
+  {{ kpi('Pass rate', pct(s.runs.pass_rate), s.runs.passed ~ ' passed · ' ~ s.runs.failed ~ ' failed', rate_tone(s.runs.pass_rate)) }}
+  {{ kpi('Avg response', (s.avg_ms ~ ' ms') if s.avg_ms is not none else none, 'collection runs') }}
+  {{ kpi('p95 response', (s.p95_ms ~ ' ms') if s.p95_ms is not none else none) }}
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>Quality gauges</h2>
+    <div class="grid-3">
+      {{ gauge(s.runs.pass_rate, 'Run pass rate', rate_tone(s.runs.pass_rate)) }}
+      {{ gauge(s.assertion_pass_rate, 'Assertions passed', rate_tone(s.assertion_pass_rate)) }}
+      {{ gauge(s.collection_runs.pass_rate, 'Collection runs passed', rate_tone(s.collection_runs.pass_rate)) }}
+    </div>
+  </section>
+  {{ trend_chart(s.runs) }}
+</div>
+
+<div class="grid-3">
+  {{ hbars(s.methods, 'HTTP methods', 'No requests yet.') }}
+  {{ hbars(s.checks, 'Assertion types', 'No assertions yet.') }}
+  {{ hbars(s.statuses, 'Response status classes', 'Run a collection to see status codes.') }}
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>Slowest endpoints</h2>
+    {% if s.slowest %}
+    <table>
+      <thead><tr><th>Endpoint</th><th>Avg</th><th>Calls</th></tr></thead>
+      <tbody>{% for e in s.slowest %}<tr><td><code>{{ e.endpoint }}</code></td><td>{{ e.avg_ms }} ms</td><td>{{ e.calls }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">Run a collection to measure response times.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Recent failures</h2>
+    {{ run_table(s.runs.recent_failures, project, run_kind_labels, 'No failed runs.') }}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Latest runs</h2>
+  {{ run_table(runs[:10], project, run_kind_labels) }}
+</section>
+{% endblock %}

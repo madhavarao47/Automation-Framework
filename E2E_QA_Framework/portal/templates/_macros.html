@@ -1,0 +1,146 @@
+{% macro checklist(steps, project, module, title='Getting started') %}
+<section class="card" style="margin-top:18px">
+  <div class="row"><h2 style="margin:0">{{ title }}</h2>
+    <span class="muted">{{ steps|selectattr('done')|list|length }} of {{ steps|length }} done · follow the steps left to right</span></div>
+  <div class="steps" style="margin-top:12px">
+    {% for s in steps %}
+    <a class="step {{ 'done' if s.done }}" href="{{ url_for('module_view', name=project.name, module=module, page=s.page) }}">
+      <span class="step-title">{{ s.title }}</span><span class="step-text">{{ s.text }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endmacro %}
+
+{% macro kpi(label, value, sub='', tone='') %}
+<div class="kpi {{ tone }}"><div class="kpi-label">{{ label }}</div>
+  <div class="kpi-value">{{ '—' if value is none else value }}</div>{% if sub %}<div class="kpi-sub">{{ sub }}</div>{% endif %}</div>
+{% endmacro %}
+
+{% macro rate_tone(rate) %}{% if rate is none %}{% elif rate >= 90 %}good{% elif rate >= 70 %}warn{% else %}bad{% endif %}{% endmacro %}
+
+{% macro pct(value) %}{{ '—' if value is none else (value|string) + '%' }}{% endmacro %}
+
+{% macro trend_chart(s, title='Runs, last 14 days') %}
+<section class="card">
+  <div class="row"><h2 style="margin:0">{{ title }}</h2>
+    <div class="legend"><span><i style="background:var(--ok)"></i>passed</span><span><i style="background:var(--danger)"></i>failed</span><span><i style="background:var(--muted)"></i>other</span></div></div>
+  <div class="trend">
+    {% for d in s.trend %}
+    <div class="col" title="{{ d.day }}: {{ d.passed }} passed, {{ d.failed }} failed, {{ d.other }} other">
+      <div class="bar" style="height:{{ d.height }}%">
+        {% if d.total %}
+        <span class="p" style="flex:{{ d.passed }}"></span><span class="f" style="flex:{{ d.failed }}"></span><span class="o" style="flex:{{ d.other }}"></span>
+        {% endif %}
+      </div>
+      <div class="lbl">{{ d.day }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endmacro %}
+
+{% macro hbars(items, title, empty='No data yet.') %}
+<section class="card">
+  <h2>{{ title }}</h2>
+  {% if items %}
+  <div class="hbars">
+    {% for i in items %}
+    <div class="hbar"><span>{{ i.label }}</span><div class="track"><div class="fill" style="width:{{ i.pct }}%"></div></div><span class="num">{{ i.count }}</span></div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="muted">{{ empty }}</p>{% endif %}
+</section>
+{% endmacro %}
+
+{% macro gauge(value, label, tone='') %}
+<div style="text-align:center">
+  <div class="gauge {{ tone }}" style="--value:{{ value or 0 }};{% if tone == 'bad' %}--accent:var(--danger){% elif tone == 'warn' %}--accent:var(--warn){% endif %}" data-label="{{ pct(value) }}"></div>
+  <div class="muted" style="font-size:12px">{{ label }}</div>
+</div>
+{% endmacro %}
+
+{% macro run_table(runs, project, labels, empty='No runs yet.') %}
+{% if runs %}
+<table>
+  <thead><tr><th>Started (UTC)</th><th>Type</th><th>Run</th><th>Status</th><th>Duration</th><th></th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+    <tr>
+      <td>{{ r.started_at.replace('T', ' ')[:19] }}</td>
+      <td><span class="badge">{{ labels.get(r.kind, r.kind) }}</span></td>
+      <td>{{ r.title }}{% if r.extra.get('environment') %} <span class="muted">· {{ r.extra.environment }}</span>{% endif %}</td>
+      <td><span class="status {{ r.status }}">{{ r.status }}</span></td>
+      <td>{{ r | run_duration }}</td>
+      <td class="actions">
+        <a href="{{ url_for('run_page', name=project.name, run_id=r.run_id) }}">Log</a>
+        {% if r.has_report %}<a href="{{ url_for('run_report', name=project.name, run_id=r.run_id) }}" target="_blank">Report</a>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">{{ empty }}</p>{% endif %}
+{% endmacro %}
+
+{% macro run_history(runs, project) %}
+<section class="card">
+  <h2>Recent runs</h2>
+  {% if runs %}
+  <table>
+    <thead><tr><th>Started (UTC)</th><th>Run</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in runs %}
+      <tr>
+        <td>{{ r.started_at.replace('T', ' ')[:19] }}</td>
+        <td>{{ r.title }}</td>
+        <td><span class="status {{ r.status }}">{{ r.status }}</span></td>
+        <td class="actions">
+          <a href="{{ url_for('run_page', name=project.name, run_id=r.run_id) }}">Log</a>
+          {% if r.has_report %}<a href="{{ url_for('run_report', name=project.name, run_id=r.run_id) }}" target="_blank">Report</a>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No runs yet.</p>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% macro environment_select(project) %}
+<label>Environment
+  <select name="environment">
+    {% for env in project.environments %}
+    <option value="{{ env }}" {% if env == 'qa' %}selected{% endif %}>{{ env }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro suite_page(project, module, files, title, description) %}
+<section class="card">
+  <h2>{{ title }} tests</h2>
+  <p class="muted">{{ description }}</p>
+  <form id="run-form" method="post" action="{{ url_for('run_tests', name=project.name, module=module) }}" class="options">
+    {{ environment_select(project) }}
+  </form>
+  {% for layer, paths in files.items() %}
+  <h3>{{ layer|capitalize }}</h3>
+  {% if paths %}
+  <table>
+    <tbody>
+    {% for path in paths %}
+      <tr><td><code>{{ path }}</code></td>
+          <td class="actions"><button form="run-form" name="target" value="{{ path }}">Run</button></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <button form="run-form" name="target" value="tests/{{ layer }}" class="primary">Run all {{ layer }} tests</button>
+  {% else %}
+  <p class="muted">No tests in <code>tests/{{ layer }}/</code> yet.</p>
+  {% endif %}
+  {% endfor %}
+</section>
+{% endmacro %}

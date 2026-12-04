@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import kpi, rate_tone, pct, trend_chart, run_table, checklist %}
+{% block title %}Database Dashboard · {{ project.name }}{% endblock %}
+{% block banner %}
+<section class="banner" style="background:linear-gradient(120deg,#0b5e4f,#16a085 50%,#2cc3a1)">
+  <h1>&#128451; Database Testing</h1>
+  <p>SQLAlchemy validation and API-to-database integration suites · project <strong>{{ project.name }}</strong></p>
+</section>
+{% endblock %}
+{% block content %}
+{% set s = stats %}
+{{ checklist([
+  {'title': 'Enable a connection', 'text': 'Database per environment + DB_USER/DB_PASSWORD in .env', 'page': 'environments', 'done': s.environments|selectattr('db_enabled')|list|length > 0},
+  {'title': 'Write suites', 'text': 'tests/database and tests/integration', 'page': 'suites', 'done': (s.suite_files.database + s.suite_files.integration) > 0},
+  {'title': 'Run & review', 'text': 'Reports and logs per run', 'page': 'runs', 'done': s.runs.total > 0},
+], project, 'database') }}
+<div class="kpis">
+  {{ kpi('Database suites', s.suite_files.database) }}
+  {{ kpi('Integration suites', s.suite_files.integration) }}
+  {{ kpi('Runs', s.runs.total) }}
+  {{ kpi('Pass rate', pct(s.runs.pass_rate), s.runs.passed ~ ' passed · ' ~ s.runs.failed ~ ' failed', rate_tone(s.runs.pass_rate)) }}
+  {{ kpi('Avg run time', (s.runs.avg_duration_s ~ ' s') if s.runs.avg_duration_s is not none else none) }}
+  {{ kpi('Environments enabled', s.environments | selectattr('db_enabled') | list | length, 'of ' ~ s.environments | length) }}
+</div>
+<div class="grid">
+  <section class="card">
+    <h2>Connections per environment</h2>
+    <table>
+      <thead><tr><th>Env</th><th>Enabled</th><th>Target</th></tr></thead>
+      <tbody>{% for e in s.environments %}
+        <tr><td>{{ e.name }}</td><td><span class="status {{ 'passed' if e.db_enabled else 'skipped' }}">{{ 'on' if e.db_enabled else 'off' }}</span></td>
+          <td><code>{{ e.db_dialect }}://{{ e.db_host }}:{{ e.db_port }}/{{ e.db_name }}</code></td></tr>
+      {% endfor %}</tbody>
+    </table>
+    <p class="muted">Credentials come from <code>DB_USER</code>/<code>DB_PASSWORD</code> in the project's <code>.env</code>; tests are skipped while they are unset.</p>
+  </section>
+  {{ trend_chart(s.runs) }}
+</div>
+<section class="card">
+  <h2>Latest runs</h2>
+  {{ run_table(runs[:10], project, run_kind_labels) }}
+</section>
+{% endblock %}

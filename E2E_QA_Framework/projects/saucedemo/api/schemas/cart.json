@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cart",
+  "type": "object",
+  "required": ["id", "userId", "products", "total", "totalProducts", "totalQuantity"],
+  "properties": {
+    "id": {"type": "integer"},
+    "userId": {"type": "integer"},
+    "total": {"type": "number", "minimum": 0},
+    "discountedTotal": {"type": "number", "minimum": 0},
+    "totalProducts": {"type": "integer", "minimum": 0},
+    "totalQuantity": {"type": "integer", "minimum": 0},
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "price", "quantity", "total"],
+        "properties": {
+          "id": {"type": "integer"},
+          "title": {"type": "string"},
+          "price": {"type": "number"},
+          "quantity": {"type": "integer", "minimum": 1},
+          "total": {"type": "number"}
+        }
+      }
+    }
+  }
+}

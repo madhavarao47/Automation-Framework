@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import kpi, rate_tone, pct, trend_chart, hbars, gauge, run_table, checklist %}
+{% block title %}UI Dashboard · {{ project.name }}{% endblock %}
+{% block banner %}
+<section class="banner">
+  <h1>&#128421; UI Automation</h1>
+  <p>Record &amp; play, page-object suites, auto-healing and visual regression · project <strong>{{ project.name }}</strong> · <code style="color:#fff">{{ project.ui_base_url }}</code></p>
+</section>
+{% endblock %}
+{% block content %}
+{% set s = stats %}
+{{ checklist([
+  {'title': 'Check environment', 'text': 'Base URL and browser per environment', 'page': 'environments', 'done': project.environments|length > 0},
+  {'title': 'Record a flow', 'text': 'Studio → Start Recording', 'page': 'studio', 'done': s.recordings > 0},
+  {'title': 'Add assertions', 'text': 'Recorder toolbar or + Assertion', 'page': 'studio', 'done': s.assertions > 0},
+  {'title': 'Generate tests', 'text': 'Generate Code / Convert to POM', 'page': 'studio', 'done': s.generated_tests > 0},
+  {'title': 'Run suites', 'text': 'PyTest with HTML + Allure reports', 'page': 'suites', 'done': s.suite_runs.total > 0},
+  {'title': 'Set visual baselines', 'text': 'Catch unintended UI changes', 'page': 'visual', 'done': s.baselines > 0},
+], project, 'ui') }}
+<div class="kpis">
+  {{ kpi('Recordings', s.recordings, s.actions ~ ' recorded steps') }}
+  {{ kpi('Assertions', s.assertions, pct(s.assertion_density) ~ ' of steps') }}
+  {{ kpi('Generated tests', s.generated_tests, s.pom_tests ~ ' page-object tests') }}
+  {{ kpi('Suite files', s.suite_files.ui + s.suite_files.e2e, s.suite_files.ui ~ ' UI · ' ~ s.suite_files.e2e ~ ' E2E') }}
+  {{ kpi('Visual baselines', s.baselines) }}
+  {{ kpi('Heals logged', s.heals_logged, 'from self-healing tests') }}
+  {{ kpi('Runs', s.runs.total, s.runs.running ~ ' running') }}
+  {{ kpi('Pass rate', pct(s.runs.pass_rate), s.runs.passed ~ ' passed · ' ~ s.runs.failed ~ ' failed', rate_tone(s.runs.pass_rate)) }}
+  {{ kpi('Avg run time', s.runs.avg_duration_s ~ ' s' if s.runs.avg_duration_s is not none else none) }}
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>Quality gauges</h2>
+    <div class="grid-3" style="grid-template-columns:repeat(4,1fr)">
+      {{ gauge(s.runs.pass_rate, 'Run pass rate', rate_tone(s.runs.pass_rate)) }}
+      {{ gauge(s.step_pass_rate, 'Playback steps passed', rate_tone(s.step_pass_rate)) }}
+      {{ gauge(s.heal_rate, 'Steps healed', 'warn' if s.heal_rate else '') }}
+      {{ gauge(s.locator_quality, 'Stable locators', rate_tone(s.locator_quality)) }}
+    </div>
+    <p class="muted" style="margin:10px 0 0">Stable locators = test id, role, label or placeholder (Skill.md priority). Healed steps need review in the
+      <a href="{{ url_for('module_view', name=project.name, module='ui', page='healing') }}">Healing Log</a>.
+      Playback steps: {{ s.steps.get('passed', 0) }} passed · {{ s.steps.get('healed', 0) }} healed · {{ s.steps.get('failed', 0) }} failed · {{ s.steps.get('skipped', 0) }} skipped.</p>
+  </section>
+  {{ trend_chart(s.runs) }}
+</div>
+
+<div class="grid">
+  {{ hbars(s.action_types, 'Recorded action types', 'Record a flow in the Studio to see its actions here.') }}
+  {{ hbars(s.strategies, 'Primary locator strategies', 'No recorded locators yet.') }}
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>Run breakdown</h2>
+    <table>
+      <thead><tr><th>Type</th><th>Runs</th><th>Pass rate</th><th>Avg time</th><th>Last</th></tr></thead>
+      <tbody>
+        {% for label, r in [('Playback', s.playback_runs), ('Suites (PyTest)', s.suite_runs)] %}
+        <tr><td>{{ label }}</td><td>{{ r.total }}</td><td>{{ pct(r.pass_rate) }}</td>
+          <td>{{ (r.avg_duration_s ~ ' s') if r.avg_duration_s is not none else '—' }}</td>
+          <td>{% if r.last %}<span class="status {{ r.last.status }}">{{ r.last.status }}</span>{% else %}—{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2>Recent failures</h2>
+    {{ run_table(s.runs.recent_failures, project, run_kind_labels, 'No failed runs. ') }}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Latest runs</h2>
+  {{ run_table(runs[:10], project, run_kind_labels) }}
+</section>
+{% endblock %}

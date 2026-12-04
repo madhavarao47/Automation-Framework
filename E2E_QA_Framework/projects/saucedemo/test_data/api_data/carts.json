@@ -1,0 +1,8 @@
+{
+  "existing_cart_id": 1,
+  "new_cart_products": [
+    {"id": 1, "quantity": 2},
+    {"id": 50, "quantity": 1}
+  ],
+  "update": {"merge": true, "products": [{"id": 1, "quantity": 1}]}
+}

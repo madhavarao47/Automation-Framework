@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Mobile · {{ project.name }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h2>Mobile <span class="badge">Coming soon</span></h2>
+  <p>Mobile automation is not configured yet. The planned design plugs into the same engine:</p>
+  <ul>
+    <li>Appium server + <code>Appium-Python-Client</code> as the driver (Android emulator / iOS simulator / real device).</li>
+    <li>A <code>mobile</code> section in <code>config/config.yaml</code> for device capabilities per environment.</li>
+    <li>Tests in <code>tests/mobile/</code>, automatically tagged with the <code>mobile</code> marker, using the same reporting and evidence.</li>
+  </ul>
+  <p class="muted">Prerequisites on this machine: Node.js, Appium 2, and an Android SDK/emulator or Xcode.</p>
+</section>
+{% endblock %}

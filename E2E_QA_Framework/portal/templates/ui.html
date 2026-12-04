@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+{% block title %}UI Studio · {{ project.name }}{% endblock %}
+{% block banner %}
+<section class="banner">
+  <h1>&#129302; Playwright Automation Helper</h1>
+  <p>Record actions, add assertions, generate code and convert to Page Object Model · project <strong>{{ project.name }}</strong></p>
+</section>
+{% endblock %}
+{% block content %}
+<div id="studio" data-project="{{ project.name }}">
+  <div id="flash" class="alert" hidden></div>
+
+  <div class="grid" style="margin-top:18px">
+    <!-- ============================================================ configuration -->
+    <section class="card">
+      <h2><span class="icon">&#9881;</span> Configuration</h2>
+      <div class="stack-sm">
+        <div class="grid" style="gap:10px">
+          <label>Recording name
+            <input id="cfg-name" placeholder="saucedemo_checkout" pattern="[a-z][a-z0-9_]{0,49}" autocomplete="off">
+          </label>
+          <label>Open saved recording
+            <select id="cfg-open"><option value="">— new recording —</option></select>
+          </label>
+        </div>
+        <label>Target URL
+          <input id="cfg-url" type="url" value="{{ project.ui_base_url }}/">
+          <small id="cfg-current-url"></small>
+        </label>
+        <div class="grid" style="gap:10px">
+          <label>Output language <select id="cfg-language"></select></label>
+          <label>Test framework <select id="cfg-framework"></select></label>
+          <label>Browser
+            <select id="cfg-browser">{% for b in browsers %}<option>{{ b }}</option>{% endfor %}</select>
+          </label>
+          <label>Environment
+            <select id="cfg-env">{% for env in project.environments %}<option {% if env == 'qa' %}selected{% endif %}>{{ env }}</option>{% endfor %}</select>
+          </label>
+        </div>
+        <div class="grid" style="gap:6px">
+          <label class="check"><input type="checkbox" id="opt-headless"> Run in headless mode</label>
+          <label class="check"><input type="checkbox" id="opt-pom" checked> Auto-generate POM</label>
+          <label class="check"><input type="checkbox" id="opt-comments" checked> Add code comments</label>
+          <label class="check"><input type="checkbox" id="opt-pretty" checked> Pretty format code</label>
+          <label class="check"><input type="checkbox" id="opt-screens" checked> Screenshot every playback step</label>
+          <label class="check"><input type="checkbox" id="opt-healing" checked> Auto-healing during playback</label>
+          <label class="check"><input type="checkbox" id="opt-healing-code"> Self-healing locators in generated code</label>
+        </div>
+        <p class="hint">Values typed into password-like fields are never stored: they are replaced with
+          <code>${UI_PASSWORD}</code> and read from the project's <code>.env</code> at playback.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ actions -->
+    <section class="card">
+      <h2><span class="icon">&#9654;</span> Actions</h2>
+      <div class="action-grid">
+        <button id="btn-record" class="btn-blue">&#9679; Start Recording</button>
+        <button id="btn-stop" class="btn-red" disabled>&#9632; Stop Recording</button>
+        <button id="btn-play" class="btn-amber" disabled>&#9654; Playback</button>
+        <button id="btn-generate" class="btn-green" disabled>&lt;/&gt; Generate Code</button>
+        <button id="btn-pom" class="btn-teal" disabled>&#9707; Convert to POM</button>
+        <button id="btn-download" class="btn-gray" disabled>&#11015; Download</button>
+        <button id="btn-copy" class="btn-gray" disabled>&#10697; Copy Code</button>
+        <button id="btn-clear" class="btn-orange">&#128465; Clear</button>
+        <button id="btn-export" class="btn-cyan" disabled>&#8682; Export</button>
+        <button id="btn-import" class="btn-cyan">&#8681; Import</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+      <div class="grid" style="gap:10px;margin-top:14px">
+        <label>Playback speed
+          <select id="cfg-speed">
+            <option value="slow">Slow (1500ms)</option>
+            <option value="normal" selected>Normal (500ms)</option>
+            <option value="fast">Fast (100ms)</option>
+            <option value="instant">Instant</option>
+          </select>
+        </label>
+        <label>&nbsp;
+          <button id="btn-delete" class="danger" disabled>Delete recording</button>
+        </label>
+      </div>
+      <div class="statusbar" style="margin-top:14px"><span id="status-dot" class="dot"></span><span id="status-text">Ready to record</span></div>
+      <p class="muted" style="margin:10px 0 0">While recording, use the floating <strong>QA Recorder</strong> toolbar in the browser to add
+        Visible / Text / Value / Enabled / ARIA-snapshot / URL / Title assertions.</p>
+    </section>
+  </div>
+
+  <!-- ============================================================ workspace -->
+  <section class="card">
+    <div class="row">
+      <h2 style="margin:0"><span class="icon">&#128196;</span> Workspace <span id="ws-title" class="badge"></span></h2>
+      <div class="ws-tabs" id="ws-tabs">
+        <button data-tab="actions" class="active" title="Recorded steps: edit, reorder, add assertions">Actions</button>
+        <button data-tab="debug" title="Step through the recording with breakpoints">Debugger</button>
+        <span class="sep"></span>
+        <button data-tab="screens" title="Playback timeline and visual regression">Screenshots</button>
+        <button data-tab="network" title="Requests observed while recording or playing">Network</button>
+        <button data-tab="healing" title="Locators healed during the last playback">Healing <span id="heal-count" class="badge" hidden></span></button>
+        <span class="sep"></span>
+        <button data-tab="code" title="Generated PyTest test">Test Code</button>
+        <button data-tab="pom" title="Generated page objects">Page Objects</button>
+        <button data-tab="config" title="Read-only project configuration">Config Files</button>
+      </div>
+    </div>
+
+    <!-- actions tab -->
+    <div class="ws-panel" data-panel="actions">
+      <div id="summary" class="summary" hidden></div>
+      <div id="failure" class="alert error" hidden></div>
+      <details id="review" class="callout" style="margin-bottom:12px" hidden>
+        <summary><strong>Review</strong> <span id="review-count" class="badge"></span> <span class="muted">weak locators, duplicates, hardcoded values, missing assertions</span></summary>
+        <ul id="review-list" style="margin:8px 0 0;padding-left:18px"></ul>
+      </details>
+      <div class="row" style="margin-bottom:8px">
+        <span class="muted" id="actions-hint">Start a recording or open a saved one.</span>
+        <div class="actions">
+          <button id="btn-add-action" class="sm" disabled>+ Action</button>
+          <button id="btn-add-assert" class="sm" disabled>+ Assertion</button>
+          <button id="btn-save" class="sm primary" disabled>Save changes</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th style="width:44px">Step</th><th style="width:120px">Action</th><th>Locator</th><th style="width:18%">Value</th><th style="width:90px">Status</th><th style="width:190px"></th></tr></thead>
+        <tbody id="actions-body"></tbody>
+      </table>
+    </div>
+
+    <!-- code tab -->
+    <div class="ws-panel" data-panel="code" hidden>
+      <div class="row" style="margin-bottom:8px">
+        <code id="code-path" class="muted"></code>
+        <div class="actions">
+          <span id="code-valid" class="badge"></span>
+          <button id="btn-run-test" class="sm" disabled title="Run the generated file with pytest">Run generated test</button>
+        </div>
+      </div>
+      <pre class="code" id="code-view">Generated code appears here.</pre>
+    </div>
+
+    <!-- POM tab -->
+    <div class="ws-panel" data-panel="pom" hidden>
+      <div class="row" style="margin-bottom:8px">
+        <span class="muted">Locators live in page classes, actions in page methods, assertions in the test, data in <code>test_data/recorded/</code>.</span>
+        <div class="actions"><select id="pom-file" style="width:auto"></select>
+          <button id="btn-run-pom" class="sm" disabled>Run POM test</button></div>
+      </div>
+      <pre class="code" id="pom-view">Convert a recording to see its page objects.</pre>
+    </div>
+
+    <!-- config tab -->
+    <div class="ws-panel" data-panel="config" hidden>
+      <div class="row" style="margin-bottom:8px">
+        <span class="muted">Read-only view of the project configuration used by generated tests (secrets live in <code>.env</code>, never shown).</span>
+        <select id="config-file" style="width:auto"></select>
+      </div>
+      <pre class="code" id="config-view"></pre>
+    </div>
+
+    <!-- network tab -->
+    <div class="ws-panel" data-panel="network" hidden>
+      <div class="row" style="margin-bottom:8px">
+        <select id="net-source" style="width:auto"></select>
+        <input id="net-filter" placeholder="Filter by URL, method, status or type" style="max-width:360px">
+        <label class="check"><input type="checkbox" id="net-api"> XHR / fetch only</label>
+        <label class="check"><input type="checkbox" id="net-failed"> Failures only</label>
+      </div>
+      <p class="muted">Observed during managed-browser recording/playback. Headers, cookies and bodies are not captured; this is observation, not API test generation.</p>
+      <table>
+        <thead><tr><th style="width:70px">Method</th><th style="width:70px">Status</th><th style="width:90px">Type</th><th style="width:90px">Duration</th><th>URL</th><th style="width:110px">Outcome</th></tr></thead>
+        <tbody id="net-body"></tbody>
+      </table>
+    </div>
+
+    <!-- screenshots tab -->
+    <div class="ws-panel" data-panel="screens" hidden>
+      <div class="row">
+        <h3 style="margin:0;text-transform:none;font-size:17px;color:var(--text)">&#128247; Visual Regression</h3>
+        <div class="actions">
+          <button id="vis-capture" class="btn-blue">&#128247; Capture</button>
+          <button id="vis-save" class="btn-teal" disabled>&#128190; Save Baseline</button>
+          <button id="vis-compare" class="btn-amber" disabled>&#8800; Compare</button>
+          <button id="vis-clear" class="btn-red">&#128465; Clear All</button>
+        </div>
+      </div>
+      <div class="callout" style="margin:12px 0">
+        <strong>What is the Screenshots tab?</strong><br>
+        <strong>Auto-capture:</strong> during <em>Playback</em> every step is screenshotted (see Timeline). <em>Visual check</em> steps compare automatically.<br>
+        <strong>Manual capture:</strong> <em>Capture</em> any URL (temporary browser) or the page open in the recording browser.<br>
+        <strong>Visual regression:</strong> <span style="color:var(--orange)">Save baseline &rarr; make UI changes &rarr; capture again &rarr; Compare</span>
+        to see changed pixels in red with the percentage changed. Mask dynamic areas (dates, ads, carousels) with CSS selectors.<br>
+        <strong>Clear All:</strong> removes captures and diffs; baselines stay until you delete them.
+      </div>
+      <div class="grid-3" style="margin-bottom:10px">
+        <label>Capture URL <input id="vis-url" type="url" value="{{ project.ui_base_url }}/"></label>
+        <label>Name <input id="vis-name" placeholder="login_page"></label>
+        <label>Mask selectors (comma separated) <input id="vis-mask" placeholder=".timestamp, #ads"></label>
+      </div>
+      <div class="row" style="margin-bottom:14px;justify-content:flex-start">
+        <label class="check"><input type="checkbox" id="vis-full" checked> Full page</label>
+        <label class="check"><input type="checkbox" id="vis-from-rec"> Capture the recording browser (while recording)</label>
+        <label style="flex-direction:row;align-items:center;gap:6px">Pixel tolerance
+          <input id="vis-threshold" type="number" min="0" max="1" step="0.05" value="0.1" style="width:80px"></label>
+        <label style="flex-direction:row;align-items:center;gap:6px">Allowed change %
+          <input id="vis-max" type="number" min="0" max="100" step="0.05" value="0.1" style="width:80px"></label>
+      </div>
+      <div class="grid">
+        <div>
+          <h3>Current screenshot</h3>
+          <select id="vis-source" size="6" style="height:auto"></select>
+        </div>
+        <div>
+          <h3>Baseline</h3>
+          <select id="vis-baseline" size="6" style="height:auto"></select>
+          <div class="actions" style="justify-content:flex-start;margin-top:6px"><button id="vis-del-baseline" class="sm danger" disabled>Delete baseline</button></div>
+        </div>
+      </div>
+      <div id="vis-result" hidden style="margin-top:14px">
+        <div id="vis-verdict" class="alert"></div>
+        <div class="grid-3 timeline" style="grid-template-columns:repeat(3,1fr)">
+          <figure><img id="vis-img-base" alt="Baseline"><figcaption>Baseline</figcaption></figure>
+          <figure><img id="vis-img-actual" alt="Current"><figcaption>Current</figcaption></figure>
+          <figure><img id="vis-img-diff" alt="Difference"><figcaption>Difference (changed pixels in red)</figcaption></figure>
+        </div>
+      </div>
+      <h3>Timeline (latest playback)</h3>
+      <div id="timeline" class="timeline"></div>
+    </div>
+
+    <!-- healing tab -->
+    <div class="ws-panel" data-panel="healing" hidden>
+      <div class="callout" style="margin-bottom:12px">
+        <strong>Auto-healing:</strong> when a step's primary locator fails, playback tries the recorded alternative
+        locators (must match exactly one element), then a fuzzy match on the element fingerprint (test id, id, text,
+        label, name, classes). Fuzzy matching is <em>never</em> used for assertions. Healed steps are marked
+        <span class="status healed">healed</span>, not passed &mdash; review each one and <strong>Accept fix</strong> to update the recording.
+      </div>
+      <table>
+        <thead><tr><th style="width:50px">Step</th><th>Element</th><th>Failed locator</th><th>Healed with</th><th style="width:90px">Method</th><th style="width:120px"></th></tr></thead>
+        <tbody id="heal-body"></tbody>
+      </table>
+    </div>
+
+    <!-- debugger tab -->
+    <div class="ws-panel" data-panel="debug" hidden>
+      <div class="row" style="margin-bottom:12px">
+        <div class="actions" style="justify-content:flex-start">
+          <button id="dbg-start" class="btn-blue">&#128027; Start Debug</button>
+          <button id="dbg-step" class="btn-teal" disabled>&#8631; Step</button>
+          <button id="dbg-continue" class="btn-green" disabled>&#9654; Continue</button>
+          <button id="dbg-pause" class="btn-amber" disabled>&#10074;&#10074; Pause</button>
+          <button id="dbg-skip" class="btn-gray" disabled title="Skip the next step without running it">&#8677; Skip</button>
+          <button id="dbg-stop" class="btn-red" disabled>&#9632; Stop</button>
+        </div>
+        <span class="muted">Uses the Configuration browser, environment, headless and auto-healing settings. Click a step's &#9679; to toggle a breakpoint.</span>
+      </div>
+      <div class="grid" style="grid-template-columns:1.25fr 1fr">
+        <div>
+          <h3 style="margin-top:0">Actions</h3>
+          <table>
+            <thead><tr><th style="width:34px" title="Breakpoint">BP</th><th style="width:44px">Step</th><th>Action</th><th style="width:90px">Status</th></tr></thead>
+            <tbody id="dbg-actions"></tbody>
+          </table>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Current state</h3>
+          <div class="summary" style="grid-template-columns:repeat(3,1fr)">
+            <div><span class="muted">Status</span><b id="dbg-status">idle</b></div>
+            <div><span class="muted">Next step</span><b id="dbg-next">&mdash;</b></div>
+            <div><span class="muted">Done</span><b id="dbg-counts">&mdash;</b></div>
+          </div>
+          <p class="muted" style="margin:6px 0">URL: <code id="dbg-url">&mdash;</code></p>
+          <div id="dbg-error" class="alert error" hidden></div>
+          <div class="timeline" style="grid-template-columns:1fr"><figure><img id="dbg-shot" alt="Latest screenshot" hidden><figcaption id="dbg-shot-caption" class="muted">The latest step screenshot appears here.</figcaption></figure></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================================================ action editor -->
+<dialog id="editor">
+  <form method="dialog" id="editor-form" class="stack">
+    <h3 id="editor-title">Edit action</h3>
+    <label>Action <select id="ed-type"></select></label>
+    <div id="ed-target-block" class="stack">
+      <label>Locator strategy
+        <select id="ed-strategy">
+          <option value="testid">Test id</option><option value="role">Role</option><option value="label">Label</option>
+          <option value="placeholder">Placeholder</option><option value="text">Text</option><option value="css">CSS</option>
+          <option value="xpath">XPath (last resort)</option>
+        </select>
+      </label>
+      <div class="grid" style="gap:10px">
+        <label>Locator value / role <input id="ed-locator" placeholder="login-button | button | #id"></label>
+        <label>Accessible name (role only) <input id="ed-name" placeholder="Login"></label>
+      </div>
+      <label>Element label <input id="ed-target-name" placeholder="Login button"></label>
+      <div><strong class="muted" style="font-size:12px">Recorded alternatives (click to make primary)</strong><ul id="ed-candidates" class="candidates"></ul></div>
+    </div>
+    <label id="ed-value-label">Value <input id="ed-value"></label>
+    <div id="ed-visual-block" class="grid" style="gap:10px" hidden>
+      <label>Mask selectors (comma separated) <input id="ed-mask" placeholder=".timestamp, #ads"></label>
+      <label>Allowed change % <input id="ed-max" type="number" min="0" max="100" step="0.05" value="0.1"></label>
+    </div>
+    <div class="grid" style="gap:10px">
+      <label>Secret env variable <input id="ed-secret" placeholder="UI_PASSWORD"><small>Value is read from .env at runtime</small></label>
+      <label class="check" style="margin-top:22px"><input type="checkbox" id="ed-enabled" checked> Enabled</label>
+    </div>
+    <div class="actions">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button id="ed-ok" value="ok" class="primary">Apply</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='studio.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,8 @@
+name: dev
+
+ui:
+  headless: false
+  trace_mode: "on"
+
+logging:
+  level: DEBUG

@@ -1,0 +1,6 @@
+# QA environment overrides.
+name: qa
+
+ui:
+  headless: true
+  trace_mode: retain-on-failure

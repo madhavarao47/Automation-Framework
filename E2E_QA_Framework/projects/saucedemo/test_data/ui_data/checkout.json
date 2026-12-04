@@ -1,0 +1,8 @@
+{
+  "customer": {"first_name": "Ada", "last_name": "Lovelace", "postal_code": "10115"},
+  "missing_fields": [
+    {"id": "missing_first_name", "first_name": "", "last_name": "Lovelace", "postal_code": "10115", "error": "First Name is required"},
+    {"id": "missing_last_name", "first_name": "Ada", "last_name": "", "postal_code": "10115", "error": "Last Name is required"},
+    {"id": "missing_postal_code", "first_name": "Ada", "last_name": "Lovelace", "postal_code": "", "error": "Postal Code is required"}
+  ]
+}

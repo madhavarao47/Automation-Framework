@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Healing Log · {{ project.name }}{% endblock %}
+{% block content %}
+<section class="card" style="margin-top:18px">
+  <h2>&#129657; Healing log <span class="badge">{{ heals|length }}</span></h2>
+  <div class="callout" style="margin-bottom:12px">
+    Every locator the framework healed, from Studio playbacks and from self-healing generated tests
+    (<code>reports/healing/healing.jsonl</code>). A heal means the page changed: accept playback heals in the
+    <a href="{{ url_for('module_view', name=project.name, module='ui', page='studio') }}">Studio</a> (Healing tab) or update the page object.
+    Fuzzy matches are never used for assertions.
+  </div>
+  {% if heals %}
+  <table>
+    <thead><tr><th>When (UTC)</th><th>Source</th><th>Element</th><th>Failed locator</th><th>Healed with</th><th>Method</th></tr></thead>
+    <tbody>
+    {% for h in heals %}
+      <tr>
+        <td>{{ (h.timestamp or '').replace('T', ' ')[:19] }}</td>
+        <td>{% if h.run_id %}<a href="{{ url_for('run_page', name=project.name, run_id=h.run_id) }}">{{ h.source }}</a> · step {{ h.step }}{% else %}{{ h.source }}{% endif %}</td>
+        <td>{{ h.target }}</td>
+        <td><code>{{ (h.original or {}).get('expression', '') }}</code></td>
+        <td><code>{{ (h.healed_with or {}).get('expression', '') }}</code></td>
+        <td><span class="status healed">{{ h.strategy }}{% if h.score %} {{ h.score }}{% endif %}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No heals yet. They appear when a recorded locator stops matching and a fallback or fuzzy match is used.</p>
+  {% endif %}
+</section>
+{% endblock %}

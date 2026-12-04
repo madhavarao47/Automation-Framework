@@ -1,0 +1,17 @@
+{
+  "name": "login_page",
+  "browser": "chromium",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "image_size": [
+    1440,
+    900
+  ],
+  "mask": [],
+  "recording": "",
+  "url": "https://www.saucedemo.com/",
+  "source": "manual capture",
+  "created_at": "2026-11-19T09:00:22+00:00"
+}

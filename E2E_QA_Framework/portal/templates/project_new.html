@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}New project{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>New project</h1>
+  <p class="muted">Creates <code>projects/&lt;name&gt;/</code> with config, environments, smoke tests and a recordings folder.</p>
+  <form method="post" class="stack">
+    <label>Project name
+      <input name="name" required pattern="[a-z][a-z0-9_]{1,39}" value="{{ form.get('name', '') }}" placeholder="my_app">
+      <small>Lowercase letters, digits and underscores.</small>
+    </label>
+    <label>UI base URL
+      <input name="ui_base_url" type="url" required value="{{ form.get('ui_base_url', '') }}" placeholder="https://app.example.com">
+    </label>
+    <label>API base URL
+      <input name="api_base_url" type="url" required value="{{ form.get('api_base_url', '') }}" placeholder="https://api.example.com">
+    </label>
+    <button class="primary" type="submit">Create project</button>
+  </form>
+</section>
+{% endblock %}

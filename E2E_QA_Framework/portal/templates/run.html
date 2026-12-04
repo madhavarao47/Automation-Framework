@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ run.title }} · {{ project.name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row">
+    <div>
+      <h2>{{ run.title }}</h2>
+      <p class="muted">Run <code>{{ run.run_id }}</code> · started {{ run.started_at.replace('T', ' ')[:19] }} UTC</p>
+    </div>
+    <div class="actions">
+      <span id="status" class="status {{ run.status }}">{{ run.status }}</span>
+      <form id="stop-form" method="post" action="{{ url_for('stop_run', name=project.name, run_id=run.run_id) }}" {% if run.status != 'running' %}hidden{% endif %}>
+        <button class="danger" type="submit">Stop</button>
+      </form>
+      <a id="report-link" class="button primary" target="_blank" href="{{ url_for('run_report', name=project.name, run_id=run.run_id) }}" {% if not run.has_report %}hidden{% endif %}>Open report</a>
+      <a class="button" href="{{ url_for('module_view', name=project.name, module=back, page='runs') if back != 'mobile' else url_for('module', name=project.name, module=back) }}">Back</a>
+    </div>
+  </div>
+  {% if run.kind == 'record' %}
+  <div class="alert info" id="record-hint" {% if run.status != 'running' %}hidden{% endif %}>
+    Recording in progress: use the browser window that opened. Close it when you are done and
+    <code>{{ run.extra.get('recording') }}</code> will appear under Recordings.
+  </div>
+  {% endif %}
+  <p class="muted"><code>{{ run.command|join(' ') }}</code></p>
+  <pre id="log" class="log"></pre>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  const statusUrl = "{{ url_for('run_status', name=project.name, run_id=run.run_id) }}";
+  const logEl = document.getElementById("log");
+  const statusEl = document.getElementById("status");
+  let offset = 0;
+
+  async function poll() {
+    const response = await fetch(`${statusUrl}?offset=${offset}`);
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data.log) {
+      logEl.textContent += data.log;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    offset = data.offset;
+    statusEl.textContent = data.status;
+    statusEl.className = `status ${data.status}`;
+    if (data.status === "running") {
+      setTimeout(poll, 1000);
+    } else {
+      document.getElementById("stop-form").hidden = true;
+      document.getElementById("report-link").hidden = !data.has_report;
+      const hint = document.getElementById("record-hint");
+      if (hint) hint.hidden = true;
+    }
+  }
+  poll();
+</script>
+{% endblock %}

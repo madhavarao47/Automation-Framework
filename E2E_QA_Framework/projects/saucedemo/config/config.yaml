@@ -1,0 +1,45 @@
+# Default configuration shared by all environments.
+# Environment files in config/environments/ override these values,
+# and environment variables override both (see core/config_manager.py).
+
+ui:
+  base_url: "https://www.saucedemo.com"
+  browser: chromium            # chromium | firefox | webkit
+  headless: true
+  slow_mo_ms: 0
+  viewport:
+    width: 1440
+    height: 900
+  default_timeout_ms: 10000
+  navigation_timeout_ms: 30000
+  trace_mode: retain-on-failure  # "off" | "on" | retain-on-failure (quote off/on: YAML booleans)
+  video_mode: "off"
+  test_id_attribute: data-test
+
+api:
+  base_url: "https://dummyjson.com"
+  timeout_seconds: 15
+  max_response_time_ms: 5000
+  verify_ssl: true
+  retry:
+    total: 2
+    backoff_factor: 0.5
+    status_forcelist: [502, 503, 504]
+
+database:
+  enabled: true
+  dialect: postgresql+psycopg
+  host: localhost
+  port: 5432
+  name: qa_automation
+  pool_size: 5
+  connect_timeout_seconds: 5
+
+logging:
+  level: INFO
+  directory: logs
+
+artifacts:
+  screenshots_dir: screenshots
+  traces_dir: reports/traces
+  videos_dir: reports/videos

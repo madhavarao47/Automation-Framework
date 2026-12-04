@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ module_title }} Environments · {{ project.name }}{% endblock %}
+{% block content %}
+<section class="card" style="margin-top:18px">
+  <h2>&#127760; {{ 'Connections' if module == 'database' else 'Environments' }} <span class="badge">{{ environments|length }}</span></h2>
+  <p class="muted">Effective, non-secret settings from <code>config/config.yaml</code> merged with <code>config/environments/&lt;env&gt;.yaml</code>.
+    Environment variables in <code>.env</code> (e.g. <code>API_BASE_URL</code>, credentials) override these at run time and are never shown here.</p>
+  <table>
+    {% if module == 'ui' %}
+    <thead><tr><th>Env</th><th>Base URL</th><th>Browser</th><th>Headless</th><th>Trace</th></tr></thead>
+    <tbody>{% for e in environments %}<tr><td><strong>{{ e.name }}</strong></td><td><code>{{ e.ui_base_url }}</code></td>
+      <td>{{ e.browser }}</td><td>{{ e.headless }}</td><td>{{ e.trace }}</td></tr>{% endfor %}</tbody>
+    {% elif module == 'api' %}
+    <thead><tr><th>Env</th><th>API base URL</th><th>Timeout</th><th>Max response time</th></tr></thead>
+    <tbody>{% for e in environments %}<tr><td><strong>{{ e.name }}</strong></td><td><code>{{ e.api_base_url }}</code></td>
+      <td>{{ e.timeout_s }} s</td><td>{{ e.max_ms }} ms</td></tr>{% endfor %}</tbody>
+    {% else %}
+    <thead><tr><th>Env</th><th>Enabled</th><th>Dialect</th><th>Host</th><th>Port</th><th>Database</th></tr></thead>
+    <tbody>{% for e in environments %}<tr><td><strong>{{ e.name }}</strong></td>
+      <td><span class="status {{ 'passed' if e.db_enabled else 'skipped' }}">{{ 'on' if e.db_enabled else 'off' }}</span></td>
+      <td>{{ e.db_dialect }}</td><td>{{ e.db_host }}</td><td>{{ e.db_port }}</td><td>{{ e.db_name }}</td></tr>{% endfor %}</tbody>
+    {% endif %}
+  </table>
+  {% if module == 'api' %}
+  <p class="muted">The REST Assured export writes these as <code>config-&lt;env&gt;.properties</code>; run with <code>mvn test -Denv=staging</code>.</p>
+  {% endif %}
+</section>
+{% endblock %}

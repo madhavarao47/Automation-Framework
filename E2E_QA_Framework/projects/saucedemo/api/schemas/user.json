@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AuthenticatedUser",
+  "type": "object",
+  "required": ["id", "username", "email", "firstName", "lastName"],
+  "properties": {
+    "id": {"type": "integer"},
+    "username": {"type": "string"},
+    "email": {"type": "string", "format": "email"},
+    "firstName": {"type": "string"},
+    "lastName": {"type": "string"}
+  }
+}

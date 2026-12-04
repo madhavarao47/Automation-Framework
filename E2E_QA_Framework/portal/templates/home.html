@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_macros.html" import kpi, rate_tone, pct, trend_chart, run_table %}
+{% block title %}Home{% endblock %}
+{% block content %}
+{% if not project %}
+<section class="card hero">
+  <h1>Welcome</h1>
+  <p>No projects yet. Create one to start recording and running tests.</p>
+  <a class="button primary" href="{{ url_for('new_project') }}">Create a project</a>
+</section>
+{% else %}
+<section class="hero">
+  <h1>{{ project.name }}</h1>
+  <p class="muted">UI: <code>{{ project.ui_base_url }}</code> · API: <code>{{ project.api_base_url }}</code> · environments: {{ project.environments|join(', ') }}</p>
+</section>
+{% set a = stats.all %}
+<h2 style="margin:18px 0 0">1. Choose a module</h2>
+<section class="tiles">
+  {% set blurbs = {
+    'ui': 'Record & play studio, page-object suites, auto-healing, visual regression and a step debugger.',
+    'api': 'API Studio collections with assertions and chaining; generate PyTest or REST Assured suites.',
+    'database': 'Database validation and API-to-database integration suites.',
+    'mobile': 'Native and mobile-web automation (Appium). Coming soon.'
+  } %}
+  {% for key, spec in modules.items() %}
+  <a class="tile tile-{{ key }}" href="{{ url_for('module', name=project.name, module=key) }}">
+    <span class="tile-title">{{ spec.title }}</span>
+    <span class="tile-text">{{ blurbs[key] }}</span>
+    {% if key == 'ui' %}{% set m = stats.ui %}
+    <div class="tile-stats"><div><b>{{ m.recordings }}</b><small>recordings</small></div><div><b>{{ m.runs.total }}</b><small>runs</small></div><div><b>{{ pct(m.runs.pass_rate) }}</b><small>pass rate</small></div></div>
+    {% elif key == 'api' %}{% set m = stats.api %}
+    <div class="tile-stats"><div><b>{{ m.collections }}</b><small>collections</small></div><div><b>{{ m.runs.total }}</b><small>runs</small></div><div><b>{{ pct(m.runs.pass_rate) }}</b><small>pass rate</small></div></div>
+    {% elif key == 'database' %}{% set m = stats.database %}
+    <div class="tile-stats"><div><b>{{ m.suite_files.database + m.suite_files.integration }}</b><small>suites</small></div><div><b>{{ m.runs.total }}</b><small>runs</small></div><div><b>{{ pct(m.runs.pass_rate) }}</b><small>pass rate</small></div></div>
+    {% else %}
+    <div class="tile-stats"><div><b>—</b><small>devices</small></div><div><b>0</b><small>runs</small></div><div><b>soon</b><small>status</small></div></div>
+    {% endif %}
+    <span class="tile-count">Open &rarr; {{ module_pages[key]|map(attribute='label')|join(' · ') }}</span>
+  </a>
+  {% endfor %}
+</section>
+
+<h2 style="margin:22px 0 10px">2. How every module is organised</h2>
+<section class="card">
+  <p class="muted" style="margin-top:0">Inside a module the tabs follow the same five stages, left to right. Each page says what it is for and links to the next step.</p>
+  <div class="steps">
+    {% for stage, text in [
+      ('Overview', 'Dashboard: getting-started checklist, pass rates, trends, recent failures.'),
+      ('Create', 'Build tests: UI Record & Play Studio, API Studio, JSON schemas.'),
+      ('Run', 'Run Suites (PyTest + HTML/Allure reports) and Run History with logs.'),
+      ('Maintain', 'Keep tests healthy: Healing Log, Visual Baselines.'),
+      ('Configure', 'Environments / connections per dev, qa, staging.'),
+    ] %}
+    <div class="step"><span class="step-title">{{ stage }}</span><span class="step-text">{{ text }}</span></div>
+    {% endfor %}
+  </div>
+  <h3>Where things live in <code>projects/{{ project.name }}/</code></h3>
+  <div class="map">
+    <div><code>config/</code> &middot; <code>.env</code><br><span class="muted">Settings per environment; secrets (passwords, tokens) only in <code>.env</code>.</span></div>
+    <div><code>recordings/</code><br><span class="muted">UI Studio recordings (<code>*.json</code>) and generated tests.</span></div>
+    <div><code>pages/</code><br><span class="muted">Page objects: hand-written and <code>pages/generated/</code>.</span></div>
+    <div><code>api_collections/</code> &middot; <code>api/schemas/</code><br><span class="muted">API Studio collections and JSON schema contracts.</span></div>
+    <div><code>tests/&lt;ui|api|database|e2e&gt;/</code><br><span class="muted">PyTest suites; generated ones under <code>recorded/</code> and <code>generated/</code>.</span></div>
+    <div><code>test_data/</code><br><span class="muted">Data files for data-driven tests.</span></div>
+    <div><code>visual_baselines/</code><br><span class="muted">Approved screenshots for visual checks.</span></div>
+    <div><code>reports/</code><br><span class="muted">Runs (logs, HTML, Allure), healing log, visual diffs. Safe to delete.</span></div>
+  </div>
+</section>
+
+<h2 style="margin:22px 0 10px">3. Project health</h2>
+<div class="kpis">
+  {{ kpi('Total runs', a.total, a.running ~ ' running now') }}
+  {{ kpi('Overall pass rate', pct(a.pass_rate), a.passed ~ ' passed · ' ~ a.failed ~ ' failed', rate_tone(a.pass_rate)) }}
+  {{ kpi('UI recordings', stats.ui.recordings, stats.ui.actions ~ ' steps') }}
+  {{ kpi('API requests', stats.api.requests, stats.api.collections ~ ' collections') }}
+  {{ kpi('Test files', stats.ui.suite_files.ui + stats.ui.suite_files.e2e + stats.api.suite_files + stats.api.generated_files + stats.database.suite_files.database + stats.database.suite_files.integration) }}
+  {{ kpi('Last run', (a.last.started_at[5:16].replace('T', ' ')) if a.last else none, (a.last.title ~ ' · ' ~ a.last.status) if a.last else '') }}
+</div>
+<div class="grid">
+  {{ trend_chart(a, 'All modules, last 14 days') }}
+  <section class="card">
+    <h2>Recent failures</h2>
+    {{ run_table(a.recent_failures, project, {'record': 'Recording', 'playback': 'Playback', 'debug': 'Debug', 'ui': 'UI suite', 'api': 'API', 'database': 'Database'}, 'No failed runs.') }}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

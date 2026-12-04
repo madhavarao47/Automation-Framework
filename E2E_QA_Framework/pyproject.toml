@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qa-framework"
+version = "2.0.0"
+description = "Unified QA automation framework (UI, API, database, mobile) with a local portal."
+requires-python = ">=3.12"
+
+[project.scripts]
+qa-portal = "portal.app:main"
+
+[tool.setuptools.packages.find]
+include = ["qa_framework*", "portal*"]
+
+[tool.setuptools.package-data]
+qa_framework = ["templates/**/*", "templates/**/.*"]
+portal = ["templates/*", "static/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["reports", "logs", "screenshots", "projects/*/recordings", "qa_framework/templates"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "PT", "RUF"]
+ignore = [
+    "S101", # assert is the PyTest assertion mechanism
+]
+
+[tool.ruff.lint.per-file-ignores]
+"projects/*/tests/**" = ["S105", "S106"]
+"framework_tests/**" = ["S105", "S106"]
+"qa_framework/ui/visual.py" = ["E501"]  # embedded browser-side JavaScript
+"qa_framework/api/codegen.py" = ["E501"]  # embedded Java/Maven templates
+
+[tool.ruff.lint.isort]
+known-first-party = ["qa_framework", "portal", "api", "database", "pages"]

@@ -1,0 +1,8 @@
+{
+  "customer": {"first_name": "Grace", "last_name": "Hopper", "postal_code": "20500"},
+  "items": [
+    {"product_name": "Sauce Labs Backpack", "unit_price": 29.99, "quantity": 1},
+    {"product_name": "Sauce Labs Onesie", "unit_price": 7.99, "quantity": 2}
+  ],
+  "tax": 3.68
+}

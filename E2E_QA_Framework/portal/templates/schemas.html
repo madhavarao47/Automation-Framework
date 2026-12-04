@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}JSON Schemas · {{ project.name }}{% endblock %}
+{% block content %}
+<section class="card" style="margin-top:18px">
+  <h2>{ } JSON schemas <span class="badge">{{ schemas|length }}</span></h2>
+  <p class="muted">Contracts in <code>api/schemas/</code>, used by <code>assert_json_schema()</code> in suites and by <em>Matches JSON schema</em>
+    assertions in collections (copied into the REST Assured export). Create one from a real response in
+    <a href="{{ url_for('module_view', name=project.name, module='api', page='studio') }}">API Studio</a> (<em>Save JSON schema &amp; assert</em>).</p>
+  {% if schemas %}
+  <table>
+    <thead><tr><th>Schema</th><th>Root type</th><th>Properties</th><th>Required</th><th>Used by collections</th><th></th></tr></thead>
+    <tbody>
+    {% for s in schemas %}
+      <tr><td><code>{{ s.name }}.json</code></td><td>{{ s.type }}</td><td>{{ s.properties }}</td><td>{{ s.required }}</td>
+        <td>{{ s.used_by }}</td>
+        <td><details><summary class="muted">view</summary><pre class="code" style="max-height:320px">{{ s.content }}</pre></details></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No schemas yet.</p>{% endif %}
+</section>
+{% endblock %}

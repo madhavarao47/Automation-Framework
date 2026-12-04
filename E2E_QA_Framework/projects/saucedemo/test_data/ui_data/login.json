@@ -1,0 +1,9 @@
+{
+  "invalid": [
+    {"id": "wrong_password", "username": "standard_user", "password": "not-the-password", "error": "Username and password do not match"},
+    {"id": "unknown_user", "username": "qa_unknown_user", "password": "irrelevant", "error": "Username and password do not match"},
+    {"id": "empty_username", "username": "", "password": "irrelevant", "error": "Username is required"},
+    {"id": "empty_password", "username": "standard_user", "password": "", "error": "Password is required"}
+  ],
+  "locked_out": {"username": "locked_out_user", "error": "Sorry, this user has been locked out."}
+}
